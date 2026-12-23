@@ -14,6 +14,9 @@ const Store = require('electron-store');
 const UpdateWindow = require("./assets/js/windows/updateWindow.js");
 const MainWindow = require("./assets/js/windows/mainWindow.js");
 
+const { DiscordPresence } = require('./assets/js/utils/discordPresence.js');
+const presence = new DiscordPresence();
+
 let dev = process.env.NODE_ENV === 'dev';
 
 app.setName('Delta Launcher');
@@ -36,6 +39,7 @@ Store.initRenderer();
 
 if (!app.requestSingleInstanceLock()) app.quit();
 else app.whenReady().then(() => {
+    presence.start();
     if (dev) return MainWindow.createWindow()
     UpdateWindow.createWindow()
 });
@@ -80,6 +84,12 @@ ipcMain.handle('is-dark-theme', (_, theme) => {
     return nativeTheme.shouldUseDarkColors;
 })
 
+ipcMain.on('delta-discord-presence', (event, mode, instance) => {
+    const window = MainWindow.getWindow();
+    if (!window || window.isDestroyed() || event.sender !== window.webContents) return;
+    presence.set(mode, instance);
+});
+app.on('before-quit', () => presence.stop());
 app.on('window-all-closed', () => app.quit());
 
 autoUpdater.autoDownload = false;

@@ -74,6 +74,7 @@ class Home {
         if(this.busy)return;
         this.selected=instance;
         const locked=!canLaunch(instance,this.auth);
+        ipcRenderer.send('delta-discord-presence','menu', locked ? '' : instance.name);
         document.querySelectorAll('.instance-tile').forEach(btn=>{
             const selected=btn.dataset.name===instance.name;
             btn.classList.toggle('selected',selected);btn.setAttribute('aria-pressed',String(selected));
@@ -109,6 +110,7 @@ class Home {
         let authenticator = await this.db.readData('accounts', configClient.account_selected)
         let options = instance.find(i => i.name === this.selected.name);
         if (!canLaunch(options, authenticator)) throw new Error("Instancia no disponible o acceso bloqueado.");
+        ipcRenderer.send('delta-discord-presence','loading', options.name);
 
         let playInstanceBTN = document.querySelector('.play-instance')
         let infoStartingBOX = document.querySelector('.info-starting-game')
@@ -197,7 +199,12 @@ class Home {
             infoStarting.innerHTML = `Aplicando parches...`
         });
 
+        let presencePlaying = false;
         launch.on('data', (e) => {
+            if (!presencePlaying) {
+                presencePlaying = true;
+                ipcRenderer.send('delta-discord-presence','playing', options.name);
+            }
             progressBar.style.display = "none"
             if (configClient.launcher_config.closeLauncher == 'close-launcher') {
                 ipcRenderer.send("main-window-hide")
@@ -209,6 +216,7 @@ class Home {
         })
 
         launch.on('close', code => {
+            ipcRenderer.send('delta-discord-presence','menu', options.name);
             this.busy = false;
             document.querySelector('.play-btn').disabled = !canLaunch(this.selected, this.auth);
             if (configClient.launcher_config.closeLauncher == 'close-launcher') {
@@ -223,6 +231,7 @@ class Home {
         });
 
         launch.on('error', err => {
+            ipcRenderer.send('delta-discord-presence','menu', options.name);
             this.busy = false;
             document.querySelector('.play-btn').disabled = !canLaunch(this.selected, this.auth);
             let popupError = new popup()
@@ -246,6 +255,7 @@ class Home {
         });
         await launch.Launch(opt);
         } catch (err) {
+            ipcRenderer.send('delta-discord-presence','menu', this.selected?.name || '');
             this.busy = false;
             document.querySelector('.play-btn').disabled = !canLaunch(this.selected, this.auth);
             document.querySelector('.play-instance').style.display = 'flex';

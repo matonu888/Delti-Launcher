@@ -1,7 +1,7 @@
 {
     "name": "delti-launcher",
     "preductname": "Delta Launcher",
-    "version": "3.0.0",
+    "version": "3.0.1",
     "description": "Delta Launcher — terminal de instancias Minecraft (basado en Selvania Launcher por Luuxis)",
     "main": "src/app.js",
     "author": {

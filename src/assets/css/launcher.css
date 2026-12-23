@@ -192,4 +192,21 @@ input::-webkit-inner-spin-button {
     opacity: 1;
     z-index: 1;
     pointer-events: all;
-}
+}/* Delta terminal */
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{font:500 13px/1.45 Consolas,"Cascadia Mono",monospace;color:#e5f0fa;background:#091522;background-image:linear-gradient(90deg,#26456419 1px,transparent 1px),linear-gradient(#26456419 1px,transparent 1px);background-size:28px 28px;overflow:hidden}
+button,input{font:inherit}button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid #efc75e;outline-offset:3px}button{border-radius:2px}
+.dragbar{height:48px;background:#07111c;border-bottom:1px solid #284763}
+.delta-brand{position:absolute;left:22px;top:8px;display:flex;align-items:center;gap:10px;color:#deeeff;letter-spacing:1.5px;font-weight:800;font-size:14px}.delta-brand img{width:31px;height:31px;object-fit:contain}.delta-brand small{color:#78b6e5;font-size:9px;letter-spacing:1px;display:block;line-height:1}
+.other .button-frame,.darwin .button-frame{height:48px;width:42px}.button-frame:before{top:16px;left:14px;color:#9fbed5}
+.popup-tab{border:1px solid #42627d;background:#0c1a29;border-radius:2px;width:min(520px,85%);padding:25px;box-shadow:0 18px 60px #0009}.popup-title{font-size:20px;border-bottom:1px solid #355775;text-align:left;color:#e2edff;padding-bottom:10px}.popup-content{overflow-wrap:anywhere;max-height:50vh;overflow:auto}.popup-button{border:1px solid #e8c761;color:#e8c761;border-radius:2px;padding:10px 28px}
+.settings,.login{box-sizing:border-box;padding-top:48px}
+.login .container{background:radial-gradient(ellipse at 50% 40%,#1c385a55,transparent 60%)}
+.login-tabs{background:#0c1a29;border:1px solid #365f80;border-top:3px solid #6abaff;border-radius:2px;min-width:0;width:440px;max-width:90%;padding:30px;box-shadow:0 28px 100px #0008}
+.login-tabs:before{content:"";display:block;height:78px;background:url(../images/icon/delta.svg) center/contain no-repeat;margin:4px 0 24px}.login-text{font-size:15px;color:#bed7e8;margin:0 0 10px}
+.input-login .email,.input-login .password,.A2F{border:1px solid #42617a;border-radius:2px;width:100%;padding:12px;background:#081523}.connect,.cancel{border-radius:2px;border:1px solid #e8c761;padding:12px 20px;cursor:pointer;font-size:13px}.connect{background:#e8c761;color:#112030;width:100%;margin:12px 0}.cancel{border-color:#436582;color:#c2d7e9}
+.nav-settings{background:#0a1522;border-right:1px solid #29435b;justify-content:flex-start;padding-top:24px;font-size:18px;width:23%}.nav-settings p{margin-top:5px;color:#8da9c0;font-size:12px}.nav-settings-btn,.nav-box #save{border:1px solid #34536c;border-radius:2px;padding:12px 8px;font-size:12px;width:82%;margin:5px 0;color:#aac6dd}.nav-box #save{margin-top:28px;border-color:#e8c761;color:#e8c761}.active-settings-BTN{background:#163652;color:white;border-color:#6abaff}
+.container-settings{height:calc(100% - 48px);width:77%;padding:12px 20px;overflow:auto}.titre-tab{font-size:18px;border-radius:0;border-bottom:1px solid #34536c;background:none;align-self:stretch;justify-content:flex-start;text-align:left;margin:9px 5px;padding:12px;color:#d7e9ff}
+.settings-elements-box,.account{background:#102235;border:1px solid #2b4964;border-radius:2px}.settings-elements-box{width:96%}.setting-text{color:#a9c2d5;line-height:1.6}.account-select{border:1px solid #e8c761}
+.profile-image,.delete-profile,.java-path-input-text,.input-resolution,.input-max-files,.java-path-btn,.size-btn,.max-files-btn,.theme-btn,.close-btn{border-radius:2px}.java-path-btn,.size-btn,.max-files-btn{background:#163a58;color:#c6e5ff;border:1px solid #416d8b}.close-btn{border:1px solid #34536c;font-size:12px}.active-close,.active-theme{border:1px solid #e8c761;color:#e8c761}
+.theme-heading,.theme-section{display:none}.content-scroll::-webkit-scrollbar{width:6px}.content-scroll::-webkit-scrollbar-thumb{background:#31516a}

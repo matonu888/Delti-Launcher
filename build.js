@@ -60,9 +60,10 @@ class Index {
     async buildPlatform() {
         await this.Obfuscate();
         builder.build({
+            publish: "never",
             config: {
                 generateUpdatesFilesForAllChannels: false,
-                appId: preductname,
+                appId: "Delti Launcher",
                 productName: preductname,
                 copyright: `Copyright © 2020-${new Date().getFullYear()} Luuxis`,
                 artifactName: "${productName}-${os}-${arch}.${ext}",
@@ -77,9 +78,11 @@ class Index {
                     cache: "./node_modules/.cache/electron"
                 },
                 nodeGypRebuild: false,
-                npmRebuild: true,
+                npmRebuild: false,
                 publish: [{
                     provider: "github",
+                    owner: "matonu888",
+                    repo: "Delti-Launcher",
                     releaseType: 'release',
                 }],
                 win: {
@@ -87,10 +90,6 @@ class Index {
                     target: [{
                         target: "nsis",
                         arch: "x64"
-                    },
-                    {
-                        target: "nsis",
-                        arch: "arm64"
                     }]
                 },
                 nsis: {
@@ -135,7 +134,8 @@ class Index {
         }).then(() => {
             console.log('le build est terminé')
         }).catch(err => {
-            console.error('Error during build!', err)
+            console.error('Error during build!', err);
+            process.exitCode = 1
         })
     }
 

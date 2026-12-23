@@ -21,10 +21,7 @@ class Login {
             }
         }
         
-        document.querySelector('.cancel-home').addEventListener('click', () => {
-            document.querySelector('.cancel-home').style.display = 'none'
-            changePanel('settings')
-        })
+        document.querySelectorAll('.cancel-home,.cancel-offline,.cancel-AZauth').forEach(btn => btn.addEventListener('click', () => { btn.style.display='none'; changePanel('settings'); }));
     }
 
     async getMicrosoft() {
@@ -36,8 +33,8 @@ class Login {
 
         microsoftBtn.addEventListener("click", () => {
             popupLogin.openPopup({
-                title: 'Connexion',
-                content: 'Veuillez patienter...',
+                title: 'Conexión',
+                content: 'Espera un momento...',
                 color: 'var(--color)'
             });
 
@@ -52,7 +49,7 @@ class Login {
 
             }).catch(err => {
                 popupLogin.openPopup({
-                    title: 'Erreur',
+                    title: 'Error',
                     content: err,
                     options: true
                 });
@@ -70,19 +67,19 @@ class Login {
         loginOffline.style.display = 'block';
 
         connectOffline.addEventListener('click', async () => {
-            if (emailOffline.value.length < 3) {
+            if (emailOffline.value.length < 3 || emailOffline.value.length > 16) {
                 popupLogin.openPopup({
-                    title: 'Erreur',
-                    content: 'Votre pseudo doit faire au moins 3 caractères.',
+                    title: 'Error',
+                    content: 'El nombre debe tener entre 3 y 16 caracteres.',
                     options: true
                 });
                 return;
             }
 
-            if (emailOffline.value.match(/ /g)) {
+            if (!/^[A-Za-z0-9_]+$/.test(emailOffline.value)) {
                 popupLogin.openPopup({
-                    title: 'Erreur',
-                    content: 'Votre pseudo ne doit pas contenir d\'espaces.',
+                    title: 'Error',
+                    content: 'Usa solo letras, números y guion bajo.',
                     options: true
                 });
                 return;
@@ -92,7 +89,7 @@ class Login {
 
             if (MojangConnect.error) {
                 popupLogin.openPopup({
-                    title: 'Erreur',
+                    title: 'Error',
                     content: MojangConnect.message,
                     options: true
                 });
@@ -121,15 +118,15 @@ class Login {
 
         AZauthConnectBTN.addEventListener('click', async () => {
             PopupLogin.openPopup({
-                title: 'Connexion en cours...',
-                content: 'Veuillez patienter...',
+                title: 'Conectando...',
+                content: 'Espera un momento...',
                 color: 'var(--color)'
             });
 
             if (AZauthEmail.value == '' || AZauthPassword.value == '') {
                 PopupLogin.openPopup({
-                    title: 'Erreur',
-                    content: 'Veuillez remplir tous les champs.',
+                    title: 'Error',
+                    content: 'Completa todos los campos.',
                     options: true
                 });
                 return;
@@ -139,7 +136,7 @@ class Login {
 
             if (AZauthConnect.error) {
                 PopupLogin.openPopup({
-                    title: 'Erreur',
+                    title: 'Error',
                     content: AZauthConnect.message,
                     options: true
                 });
@@ -156,15 +153,15 @@ class Login {
 
                 connectAZauthA2F.addEventListener('click', async () => {
                     PopupLogin.openPopup({
-                        title: 'Connexion en cours...',
-                        content: 'Veuillez patienter...',
+                        title: 'Conectando...',
+                        content: 'Espera un momento...',
                         color: 'var(--color)'
                     });
 
                     if (AZauthA2F.value == '') {
                         PopupLogin.openPopup({
-                            title: 'Erreur',
-                            content: 'Veuillez entrer le code A2F.',
+                            title: 'Error',
+                            content: 'Introduce el código de seguridad.',
                             options: true
                         });
                         return;
@@ -174,7 +171,7 @@ class Login {
 
                     if (AZauthConnect.error) {
                         PopupLogin.openPopup({
-                            title: 'Erreur',
+                            title: 'Error',
                             content: AZauthConnect.message,
                             options: true
                         });

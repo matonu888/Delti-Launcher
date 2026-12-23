@@ -1,58 +1,54 @@
-# module du helios launcher
-name: Launcher Build
+name: Delta Launcher Windows
 on:
   push:
-    branches: [ master ]
-
+    branches: [master]
+    paths: ['src/**', 'package.json', 'package-lock.json', 'build.js', '.github/workflows/build.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: delta-windows
+  cancel-in-progress: false
 jobs:
-  create-release:
-    runs-on: ubuntu-latest
+  build:
+    runs-on: windows-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v2
-
-      - name: Get version
-        run: echo "version=$(jq -r .version package.json)" >> $GITHUB_ENV
-      
-      - name: Create Release
-        id: create_release
-        uses: actions/create-release@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          tag_name: ${{ env.version }}
-          release_name: release ${{ env.version }}
-          draft: false
-          prerelease: ${{ contains(env.version, 'beta') || contains(env.version, 'alpha') }}
-
-  build-launcher:
-    needs: create-release
-    runs-on: ${{ matrix.os }}
-
-    strategy:
-      matrix:
-        os: [macos-14, ubuntu-latest, windows-latest]
-
-    steps:
-      - name: Check out Git repository
-        uses: actions/checkout@v1
-
-      - name: Set up Node
-        uses: actions/setup-node@v3
-        with:
-          node-version: 18.x
-
-      - name: Set up Python
-        uses: actions/setup-python@v4
-        with:
-          python-version: 3.x
-
-      - name: Install Dependencies
+          node-version: 22
+      - name: Install dependencies
         run: npm ci
-        shell: bash
-
-      - name: Build
+      - name: Check JavaScript syntax
+        shell: pwsh
+        run: |
+          Get-ChildItem src -Recurse -Filter '*.js' | ForEach-Object { node --check $_.FullName; if ($LASTEXITCODE) { exit $LASTEXITCODE } }
+      - name: Build installer
         env:
-          GH_TOKEN: ${{ secrets.github_token }}
-        run: npm run build
-        shell: bash
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node build.js --obf=false --build=platform
+      - name: Verify packaged updater and installer
+        shell: pwsh
+        run: |
+          if (!(Test-Path dist/latest.yml)) { throw 'Missing latest.yml' }
+          if (!(Test-Path dist/win-unpacked/resources/app-update.yml)) { throw 'Missing updater configuration' }
+          if (!(Get-ChildItem dist -Filter '*.exe' -File)) { throw 'Missing installer' }
+          if (!(Get-ChildItem dist -Filter '*.blockmap' -File)) { throw 'Missing blockmap' }
+          Get-Content dist/latest.yml
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: Delta-Launcher-Windows
+          path: |
+            dist/*.exe
+            dist/*.blockmap
+            dist/latest.yml
+      - name: Publish verified build as draft
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $assets = @(Get-ChildItem dist -File | Where-Object { $_.Extension -in '.exe','.blockmap' -or $_.Name -eq 'latest.yml' } | ForEach-Object FullName)
+          gh release create $version @assets --draft --target $env:GITHUB_SHA --title "Delta Launcher $version" --notes "New Delta terminal interface. One Block Horror and locked PRONTO preview. Based on Selvania by Luuxis."
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }

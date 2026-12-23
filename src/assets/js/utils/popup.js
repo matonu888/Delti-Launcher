@@ -18,17 +18,17 @@ export default class popup {
         this.popup.style.display = 'flex';
         if (info.background == false) this.popup.style.background = 'none';
         else this.popup.style.background = '#000000b3'
-        this.popupTitle.innerHTML = info.title;
+        this.popupTitle.textContent = String(info.title || "");
         this.popupContent.style.color = info.color ? info.color : '#e21212';
-        this.popupContent.innerHTML = info.content;
+        this.popupContent.textContent = String(info.content || "");
 
-        if (info.options) this.popupOptions.style.display = 'flex';
+        this.popupOptions.style.display = info.options ? 'flex' : 'none';
 
         if (this.popupOptions.style.display !== 'none') {
-            this.popupButton.addEventListener('click', () => {
+            this.popupButton.onclick = () => {
                 if (info.exit) return ipcRenderer.send('main-window-close');
                 this.closePopup();
-            })
+            }
         }
     }
 

@@ -20,9 +20,9 @@ function destroyWindow() {
 }
 
 function createWindow() {
-    destroyWindow();
+    if (mainWindow && !mainWindow.isDestroyed()) { mainWindow.focus(); return; }
     mainWindow = new BrowserWindow({
-        title: app.getName(),
+        title: "Delta Launcher",
         width: 1280,
         height: 720,
         minWidth: 980,

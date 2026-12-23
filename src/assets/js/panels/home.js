@@ -1,210 +1,114 @@
 /**
- * @author Luuxis
- * Luuxis License v1.0 (voir fichier LICENSE pour les détails en FR/EN)
+ * @author Luuxis — Delta interface adaptation
+ * Luuxis License v1.0 (see LICENSE.md)
  */
-import { config, database, logger, changePanel, appdata, setStatus, pkg, popup } from '../utils.js'
-
-const { Launch } = require('minecraft-java-core')
-const { shell, ipcRenderer } = require('electron')
-
+import {config,database,logger,changePanel,appdata,setStatus,pkg,popup} from '../utils.js';
+const {Launch}=require('minecraft-java-core');
+const {ipcRenderer}=require('electron');
+const fallback='assets/images/icon/icon.png';
+function canLaunch(instance, auth) {
+    return Boolean(instance && auth && !instance.locked && instance.url && instance.loader &&
+        (!instance.whitelistActive || (Array.isArray(instance.whitelist) && instance.whitelist.includes(auth.name))));
+}
+function safeImage(img, source) {
+    try { const u=new URL(source); img.src=u.protocol==='https:'?u.href:fallback; } catch { img.src=fallback; }
+    img.onerror=()=>{img.onerror=null;img.src=fallback;};
+}
 class Home {
-    static id = "home";
-    async init(config) {
-        this.config = config;
-        this.db = new database();
-        this.news()
-        this.socialLick()
-        this.instancesSelect()
-        document.querySelector('.settings-btn').addEventListener('click', e => changePanel('settings'))
+    static id='home';
+    async init(remoteConfig) {
+        this.config=remoteConfig;
+        this.db=new database();
+        this.busy=false;
+        document.querySelector('.settings-btn').addEventListener('click',()=>changePanel('settings'));
+        document.querySelector('.refresh-catalog').addEventListener('click',()=>this.loadCatalog());
+        document.querySelector('.play-btn').addEventListener('click',()=>this.startGame());
+        document.addEventListener('delta-panel',e=>{if(e.detail==='home')this.loadCatalog();});
     }
-
-    async news() {
-        let newsElement = document.querySelector('.news-list');
-        let news = await config.getNews(this.config).then(res => res).catch(err => false);
-        if (news) {
-            if (!news.length) {
-                let blockNews = document.createElement('div');
-                const date = this.getdate(new Date())
-                blockNews.classList.add('news-block');
-                blockNews.innerHTML = `
-                    <div class="news-header">
-                        <img class="server-status-icon" src="assets/images/icon/icon.png">
-                        <div class="header-text">
-                            <div class="title">Aucun news n'ai actuellement disponible.</div>
-                        </div>
-                        <div class="date">
-                            <div class="day">${date.day}</div>
-                            <div class="month">${date.month}</div>
-                        </div>
-                    </div>
-                    <div class="news-content">
-                        <div class="bbWrapper">
-                            <p>Vous pourrez suivre ici toutes les news relative au serveur.</p>
-                        </div>
-                    </div>`
-                newsElement.appendChild(blockNews);
-            } else {
-                for (let News of news) {
-                    let date = this.getdate(News.publish_date)
-                    let blockNews = document.createElement('div');
-                    blockNews.classList.add('news-block');
-                    blockNews.innerHTML = `
-                        <div class="news-header">
-                            <img class="server-status-icon" src="assets/images/icon/icon.png">
-                            <div class="header-text">
-                                <div class="title">${News.title}</div>
-                            </div>
-                            <div class="date">
-                                <div class="day">${date.day}</div>
-                                <div class="month">${date.month}</div>
-                            </div>
-                        </div>
-                        <div class="news-content">
-                            <div class="bbWrapper">
-                                <p>${News.content.replace(/\n/g, '</br>')}</p>
-                                <p class="news-author">Auteur - <span>${News.author}</span></p>
-                            </div>
-                        </div>`
-                    newsElement.appendChild(blockNews);
-                }
+    async loadCatalog() {
+        if(this.busy || this.loading)return;
+        this.loading=true;
+        const status=document.querySelector('.catalog-state');
+        status.textContent='Sincronizando...';
+        document.querySelector('.play-btn').disabled=true;
+        try {
+            const cfg=await this.db.readData('configClient');
+            this.auth=cfg.account_selected?await this.db.readData('accounts',cfg.account_selected):null;
+            document.querySelector('.operator-name').textContent=this.auth?.name||'—';
+            this.instances=await config.getInstanceList();
+            this.instances=this.instances.filter(i=>i.locked || !i.whitelistActive || i.whitelist?.includes(this.auth?.name));
+            const playable=this.instances.find(i=>i.name===cfg.instance_select && canLaunch(i,this.auth))||this.instances.find(i=>canLaunch(i,this.auth));
+            const chosen=playable||this.instances[0];
+            document.querySelector('.catalog-count').textContent=String(this.instances.length);
+            this.renderTiles();
+            if(chosen) await this.select(chosen);
+            else {
+                this.selected=null;
+                document.querySelector('.mission-name').textContent='Sin instancias disponibles';
+                document.querySelector('.mission-state').textContent='NO DISPONIBLE';
             }
-        } else {
-            let blockNews = document.createElement('div');
-            const date = this.getdate(new Date())
-            blockNews.classList.add('news-block');
-            blockNews.innerHTML = `
-                <div class="news-header">
-                        <img class="server-status-icon" src="assets/images/icon/icon.png">
-                        <div class="header-text">
-                            <div class="title">Error.</div>
-                        </div>
-                        <div class="date">
-                            <div class="day">${date.day}</div>
-                            <div class="month">${date.month}</div>
-                        </div>
-                    </div>
-                    <div class="news-content">
-                        <div class="bbWrapper">
-                            <p>Impossible de contacter le serveur des news.</br>Merci de vérifier votre configuration.</p>
-                        </div>
-                    </div>`
-            newsElement.appendChild(blockNews);
+            status.textContent='Catálogo sincronizado';
+        } catch(err) {
+            this.selected=null;
+            status.textContent='No se pudo sincronizar';
+            document.querySelector('.mission-description').textContent='Comprueba tu conexión y actualiza el catálogo.';
+            console.error(err);
+        } finally {this.loading=false;}
+    }
+    renderTiles() {
+        const list=document.querySelector('.catalog');
+        list.replaceChildren();
+        for(const instance of this.instances) {
+            const button=document.createElement('button');
+            button.type='button';button.className='instance-tile'+(instance.locked?' locked':'');
+            button.dataset.name=instance.name;
+            const icon=document.createElement('img');icon.alt='';safeImage(icon,instance.icon);
+            const text=document.createElement('span');
+            const title=document.createElement('strong');title.textContent=instance.name;
+            const meta=document.createElement('small');meta.textContent=instance.locked?'BLOQUEADA':(instance.loader?.minecraft_version||'Minecraft')+' · '+(instance.loader?.loader_type||'');
+            text.append(title,meta);button.append(icon,text);list.append(button);
+            button.addEventListener('click',()=>this.select(instance));
         }
     }
-
-    socialLick() {
-        document.querySelectorAll('.social-block').forEach(e => {
-            e.addEventListener('click', () => {
-                const url = e.dataset.url;
-                if ('https:' !== new URL(url).protocol) return;
-                shell.openExternal(url)
-            })
-        })
-    }
-
-    async instancesSelect() {
-        let configClient = await this.db.readData('configClient')
-        let auth = await this.db.readData('accounts', configClient.account_selected)
-        let instancesList = await config.getInstanceList()
-        let instanceSelect = instancesList.find(i => i.name == configClient?.instance_select) ? configClient?.instance_select : null
-
-        let instanceBTN = document.querySelector('.play-instance')
-        let instancePopup = document.querySelector('.instance-popup')
-        let instancesListPopup = document.querySelector('.instances-List')
-        let instanceCloseBTN = document.querySelector('.close-popup')
-
-        if (instancesList.length === 1) {
-            document.querySelector('.instance-select').style.display = 'none'
-            instanceBTN.style.paddingRight = '0'
-        }
-
-        if (!instanceSelect) {
-            let newInstanceSelect = instancesList.find(i => i.whitelistActive == false)
-            let configClient = await this.db.readData('configClient')
-            configClient.instance_select = newInstanceSelect.name
-            instanceSelect = newInstanceSelect.name
-            await this.db.updateData('configClient', configClient)
-        }
-
-        for (let instance of instancesList) {
-            if (instance.whitelistActive) {
-                let whitelist = instance.whitelist.find(whitelist => whitelist == auth?.name)
-                if (whitelist !== auth?.name) {
-                    if (instance.name == instanceSelect) {
-                        let newInstanceSelect = instancesList.find(i => i.whitelistActive == false)
-                        let configClient = await this.db.readData('configClient')
-                        configClient.instance_select = newInstanceSelect.name
-                        instanceSelect = newInstanceSelect.name
-                        setStatus(newInstanceSelect.status)
-                        await this.db.updateData('configClient', configClient)
-                    }
-                }
-            } else console.log(`Initializing instance ${instance.name}...`)
-            if (instance.name == instanceSelect) setStatus(instance.status)
-        }
-
-        instancePopup.addEventListener('click', async e => {
-            let configClient = await this.db.readData('configClient')
-
-            if (e.target.classList.contains('instance-elements')) {
-                let newInstanceSelect = e.target.id
-                let activeInstanceSelect = document.querySelector('.active-instance')
-
-                if (activeInstanceSelect) activeInstanceSelect.classList.toggle('active-instance');
-                e.target.classList.add('active-instance');
-
-                configClient.instance_select = newInstanceSelect
-                await this.db.updateData('configClient', configClient)
-                instanceSelect = instancesList.filter(i => i.name == newInstanceSelect)
-                instancePopup.style.display = 'none'
-                let instance = await config.getInstanceList()
-                let options = instance.find(i => i.name == configClient.instance_select)
-                await setStatus(options.status)
+    async select(instance) {
+        if(this.busy)return;
+        this.selected=instance;
+        const locked=!canLaunch(instance,this.auth);
+        document.querySelectorAll('.instance-tile').forEach(btn=>{
+            const selected=btn.dataset.name===instance.name;
+            btn.classList.toggle('selected',selected);btn.setAttribute('aria-pressed',String(selected));
+        });
+        document.querySelector('.mission-card').classList.toggle('is-locked',locked);
+        safeImage(document.querySelector('.mission-cover'),instance.cover);
+        safeImage(document.querySelector('.mission-icon'),instance.icon);
+        document.querySelector('.mission-name').textContent=instance.name;
+        document.querySelector('.mission-meta').textContent=instance.locked?'PRÓXIMAMENTE':('MINECRAFT '+(instance.loader?.minecraft_version||'')+' / '+(instance.loader?.loader_type||''));
+        document.querySelector('.mission-state').textContent=locked?'BLOQUEADA':'DISPONIBLE';
+        document.querySelector('.mission-description').textContent=instance.description||'';
+        const btn=document.querySelector('.play-btn');btn.disabled=locked;btn.textContent=locked?'ACCESO BLOQUEADO':'▶ JUGAR';
+        document.querySelector('.status-server').hidden=locked;
+        if(!locked) {
+            const cfg=await this.db.readData('configClient');
+            cfg.instance_select=instance.name;
+            await this.db.updateData('configClient',cfg);
+            if (this.selected===instance) {
+                document.querySelector('.server-status-name').textContent=instance.status?.nameServer||'Servidor';
+                document.querySelector('.server-status-text').textContent='Consultando...';
+                setStatus(instance.status).catch(console.error);
             }
-        })
-
-        instanceBTN.addEventListener('click', async e => {
-            let configClient = await this.db.readData('configClient')
-            let instanceSelect = configClient.instance_select
-            let auth = await this.db.readData('accounts', configClient.account_selected)
-
-            if (e.target.classList.contains('instance-select')) {
-                instancesListPopup.innerHTML = ''
-                for (let instance of instancesList) {
-                    if (instance.whitelistActive) {
-                        instance.whitelist.map(whitelist => {
-                            if (whitelist == auth?.name) {
-                                if (instance.name == instanceSelect) {
-                                    instancesListPopup.innerHTML += `<div id="${instance.name}" class="instance-elements active-instance">${instance.name}</div>`
-                                } else {
-                                    instancesListPopup.innerHTML += `<div id="${instance.name}" class="instance-elements">${instance.name}</div>`
-                                }
-                            }
-                        })
-                    } else {
-                        if (instance.name == instanceSelect) {
-                            instancesListPopup.innerHTML += `<div id="${instance.name}" class="instance-elements active-instance">${instance.name}</div>`
-                        } else {
-                            instancesListPopup.innerHTML += `<div id="${instance.name}" class="instance-elements">${instance.name}</div>`
-                        }
-                    }
-                }
-
-                instancePopup.style.display = 'flex'
-            }
-
-            if (!e.target.classList.contains('instance-select')) this.startGame()
-        })
-
-        instanceCloseBTN.addEventListener('click', () => instancePopup.style.display = 'none')
+        }
     }
-
     async startGame() {
+        if (this.busy || this.loading || !canLaunch(this.selected,this.auth)) return;
+        this.busy = true;
+        document.querySelector('.play-btn').disabled = true;
+        try {
         let launch = new Launch()
         let configClient = await this.db.readData('configClient')
         let instance = await config.getInstanceList()
         let authenticator = await this.db.readData('accounts', configClient.account_selected)
-        let options = instance.find(i => i.name == configClient.instance_select)
+        let options = instance.find(i => i.name === this.selected.name);
+        if (!canLaunch(options, authenticator)) throw new Error("Instancia no disponible o acceso bloqueado.");
 
         let playInstanceBTN = document.querySelector('.play-instance')
         let infoStartingBOX = document.querySelector('.info-starting-game')
@@ -250,7 +154,7 @@ class Home {
             }
         }
 
-        launch.Launch(opt);
+
 
         playInstanceBTN.style.display = "none"
         infoStartingBOX.style.display = "block"
@@ -263,14 +167,14 @@ class Home {
         });
 
         launch.on('progress', (progress, size) => {
-            infoStarting.innerHTML = `Téléchargement ${((progress / size) * 100).toFixed(0)}%`
+            infoStarting.innerHTML = `Descargando ${((progress / size) * 100).toFixed(0)}%`
             ipcRenderer.send('main-window-progress', { progress, size })
             progressBar.value = progress;
             progressBar.max = size;
         });
 
         launch.on('check', (progress, size) => {
-            infoStarting.innerHTML = `Vérification ${((progress / size) * 100).toFixed(0)}%`
+            infoStarting.innerHTML = `Verificando ${((progress / size) * 100).toFixed(0)}%`
             ipcRenderer.send('main-window-progress', { progress, size })
             progressBar.value = progress;
             progressBar.max = size;
@@ -290,7 +194,7 @@ class Home {
         launch.on('patch', patch => {
             console.log(patch);
             ipcRenderer.send('main-window-progress-load')
-            infoStarting.innerHTML = `Patch en cours...`
+            infoStarting.innerHTML = `Aplicando parches...`
         });
 
         launch.on('data', (e) => {
@@ -300,28 +204,32 @@ class Home {
             };
             new logger('Minecraft', '#36b030');
             ipcRenderer.send('main-window-progress-load')
-            infoStarting.innerHTML = `Demarrage en cours...`
+            infoStarting.innerHTML = `Iniciando Minecraft...`
             console.log(e);
         })
 
         launch.on('close', code => {
+            this.busy = false;
+            document.querySelector('.play-btn').disabled = !canLaunch(this.selected, this.auth);
             if (configClient.launcher_config.closeLauncher == 'close-launcher') {
                 ipcRenderer.send("main-window-show")
             };
             ipcRenderer.send('main-window-progress-reset')
             infoStartingBOX.style.display = "none"
             playInstanceBTN.style.display = "flex"
-            infoStarting.innerHTML = `Vérification`
+            infoStarting.innerHTML = `Verificando`
             new logger(pkg.name, '#7289da');
             console.log('Close');
         });
 
         launch.on('error', err => {
+            this.busy = false;
+            document.querySelector('.play-btn').disabled = !canLaunch(this.selected, this.auth);
             let popupError = new popup()
 
             popupError.openPopup({
-                title: 'Erreur',
-                content: err.error,
+                title: 'Error',
+                content: String(err?.error || err?.message || err),
                 color: 'red',
                 options: true
             })
@@ -332,19 +240,21 @@ class Home {
             ipcRenderer.send('main-window-progress-reset')
             infoStartingBOX.style.display = "none"
             playInstanceBTN.style.display = "flex"
-            infoStarting.innerHTML = `Vérification`
+            infoStarting.innerHTML = `Verificando`
             new logger(pkg.name, '#7289da');
             console.log(err);
         });
+        await launch.Launch(opt);
+        } catch (err) {
+            this.busy = false;
+            document.querySelector('.play-btn').disabled = !canLaunch(this.selected, this.auth);
+            document.querySelector('.play-instance').style.display = 'flex';
+            document.querySelector('.info-starting-game').style.display = 'none';
+            ipcRenderer.send('main-window-progress-reset');
+            new popup().openPopup({title:'Error',content:String(err?.message || err),options:true});
+        }
     }
 
-    getdate(e) {
-        let date = new Date(e)
-        let year = date.getFullYear()
-        let month = date.getMonth() + 1
-        let day = date.getDate()
-        let allMonth = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre']
-        return { year: year, month: allMonth[month - 1], day: day }
-    }
 }
+export {canLaunch};
 export default Home;

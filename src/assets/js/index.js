@@ -29,14 +29,8 @@ class Splash {
     }
 
     async startAnimation() {
-        let splashes = [
-            { "message": "Je... vie...", "author": "Luuxis" },
-            { "message": "Salut je suis du code.", "author": "Luuxis" },
-            { "message": "Linux n'est pas un os, mais un kernel.", "author": "Luuxis" }
-        ];
-        let splash = splashes[Math.floor(Math.random() * splashes.length)];
-        this.splashMessage.textContent = splash.message;
-        this.splashAuthor.children[0].textContent = "@" + splash.author;
+        this.splashMessage.textContent = 'DELTA LAUNCHER';
+        this.splashAuthor.children[0].textContent = 'Basado en Selvania · Luuxis';
         await sleep(100);
         document.querySelector("#splash").style.display = "block";
         await sleep(500);
@@ -51,34 +45,34 @@ class Splash {
     }
 
     async checkUpdate() {
-        this.setStatus(`Recherche de mise à jour...`);
-
-        ipcRenderer.invoke('update-app').then().catch(err => {
-            return this.shutdown(`erreur lors de la recherche de mise à jour :<br>${err.message}`);
-        });
-
-        ipcRenderer.on('updateAvailable', () => {
-            this.setStatus(`Mise à jour disponible !`);
-            if (os.platform() == 'win32') {
+        this.setStatus('Buscando actualizaciones...');
+        let continued = false;
+        const proceed = () => {
+            if (continued) return;
+            continued = true;
+            clearTimeout(timer);
+            this.maintenanceCheck();
+        };
+        const timer = setTimeout(proceed, 15000);
+        ipcRenderer.once('updateAvailable', () => {
+            if (continued) return;
+            clearTimeout(timer);
+            this.setStatus('Actualización disponible');
+            if (os.platform() === 'win32') {
                 this.toggleProgress();
                 ipcRenderer.send('start-update');
+            } else {
+                this.dowloadUpdate().catch(proceed);
             }
-            else return this.dowloadUpdate();
-        })
-
-        ipcRenderer.on('error', (event, err) => {
-            if (err) return this.shutdown(`${err.message}`);
-        })
-
+        });
+        ipcRenderer.once('update-not-available', proceed);
+        ipcRenderer.on('error', proceed);
         ipcRenderer.on('download-progress', (event, progress) => {
-            ipcRenderer.send('update-window-progress', { progress: progress.transferred, size: progress.total })
+            if (continued) return;
+            ipcRenderer.send('update-window-progress', {progress:progress.transferred, size:progress.total});
             this.setProgress(progress.transferred, progress.total);
-        })
-
-        ipcRenderer.on('update-not-available', () => {
-            console.error("Mise à jour non disponible");
-            this.maintenanceCheck();
-        })
+        });
+        ipcRenderer.invoke('update-app').catch(proceed);
     }
 
     getLatestReleaseForOS(os, preferredFormat, asset) {
@@ -102,13 +96,13 @@ class Splash {
         let latest;
 
         if (os.platform() == 'darwin') latest = this.getLatestReleaseForOS('mac', '.dmg', latestRelease);
-        else if (os == 'linux') latest = this.getLatestReleaseForOS('linux', '.appimage', latestRelease);
+        else if (os.platform() == 'linux') latest = this.getLatestReleaseForOS('linux', '.appimage', latestRelease);
 
 
-        this.setStatus(`Mise à jour disponible !<br><div class="download-update">Télécharger</div>`);
+        this.setStatus(`Actualización disponible<br><div class="download-update">Descargar</div>`);
         document.querySelector(".download-update").addEventListener("click", () => {
             shell.openExternal(latest.browser_download_url);
-            return this.shutdown("Téléchargement en cours...");
+            return this.shutdown("Descargando...");
         });
     }
 
@@ -119,21 +113,21 @@ class Splash {
             this.startLauncher();
         }).catch(e => {
             console.error(e);
-            return this.shutdown("Aucune connexion internet détectée,<br>veuillez réessayer ultérieurement.");
+            return this.shutdown("No se pudo contactar el catálogo. Inténtalo de nuevo.");
         })
     }
 
     startLauncher() {
-        this.setStatus(`Démarrage du launcher`);
+        this.setStatus(`Iniciando Delta Launcher`);
         ipcRenderer.send('main-window-open');
         ipcRenderer.send('update-window-close');
     }
 
     shutdown(text) {
-        this.setStatus(`${text}<br>Arrêt dans 5s`);
+        this.setStatus(`${text}<br>Cerrando en 5s`);
         let i = 4;
         setInterval(() => {
-            this.setStatus(`${text}<br>Arrêt dans ${i--}s`);
+            this.setStatus(`${text}<br>Cerrando en ${i--}s`);
             if (i < 0) ipcRenderer.send('update-window-close');
         }, 1000);
     }

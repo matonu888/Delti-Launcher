@@ -8,8 +8,8 @@ const nodeFetch = require("node-fetch");
 const convert = require('xml-js');
 let url = pkg.user ? `${pkg.url}/${pkg.user}` : pkg.url
 
-let config = `${url}/config`;
-let articles = `${url}/articles`;
+let config = `${url}/config.json`;
+let articles = `${url}/articles.json`;
 
 class Config {
     GetConfig() {
@@ -24,16 +24,11 @@ class Config {
     }
 
     async getInstanceList() {
-        let urlInstance = `${url}/instances`
-        let instances = await nodeFetch(urlInstance).then(res => res.json()).catch(err => err)
-        let instancesList = []
-        instances = Object.entries(instances)
-
-        for (let [name, data] of instances) {
-            let instance = data
-            instancesList.push(instance)
-        }
-        return instancesList
+        const res = await nodeFetch(url + '/instances.json', { timeout: 15000, headers: { 'Cache-Control': 'no-cache' } });
+        if (!res.ok) throw new Error('No se pudo cargar el catálogo: ' + res.status);
+        const data = await res.json();
+        const entries = Array.isArray(data) ? data : Object.values(data);
+        return entries.filter(i => i && typeof i.name === 'string');
     }
 
     async getNews(config) {

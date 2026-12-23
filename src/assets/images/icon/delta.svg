@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+<svg xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://web.resource.org/cc/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:svg="http://www.w3.org/2000/svg" xmlns="http://www.w3.org/2000/svg" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="148.99617" height="145.66534" id="svg2" sodipodi:version="0.32" inkscape:version="0.44+devel" sodipodi:modified="true" version="1.0">
+  <defs id="defs4"/>
+  <sodipodi:namedview id="base" pagecolor="#ffffff" bordercolor="#666666" borderopacity="1.0" gridtolerance="10000" guidetolerance="10" objecttolerance="10" inkscape:pageopacity="0.0" inkscape:pageshadow="2" inkscape:zoom="0.7" inkscape:cx="224.7798" inkscape:cy="19.330366" inkscape:document-units="px" inkscape:current-layer="layer1" inkscape:window-width="744" inkscape:window-height="577" inkscape:window-x="459" inkscape:window-y="224"/>
+  <metadata id="metadata7">
+    <rdf:RDF>
+      <cc:Work rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <g inkscape:label="Layer 1" inkscape:groupmode="layer" id="layer1" transform="translate(-250.4818,-66.44813)">
+    <g id="g9083">
+      <g style="opacity:1;stroke:#67baff;stroke-width:0.96019763;stroke-opacity:1" transform="matrix(0.98155,0,0,1.105011,-253.555,-471.4838)" id="g8192">
+        <path transform="translate(315.1531,172.1119)" d="M 342.00444,380.61075 L 308.13042,439.28226 L 240.38239,439.28226 L 206.50838,380.61075 L 240.38239,321.93923 L 308.13042,321.93923 L 342.00444,380.61075 z " inkscape:randomized="0" inkscape:rounded="0" inkscape:flatsided="true" sodipodi:arg2="0.52359878" sodipodi:arg1="0" sodipodi:r2="58.671516" sodipodi:r1="67.748032" sodipodi:cy="380.61075" sodipodi:cx="274.25641" sodipodi:sides="6" id="path6342" style="fill:none;fill-opacity:1;fill-rule:nonzero;stroke:#67baff;stroke-width:15.36316204;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" sodipodi:type="star"/>
+        <path style="fill:none;fill-opacity:1;fill-rule:nonzero;stroke:#67baff;stroke-width:9.60197639;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dashoffset:0;stroke-opacity:1" d="M 623.28611,611.39865 L 555.53291,494.04667" id="path6399"/>
+        <path style="fill:none;fill-opacity:1;fill-rule:nonzero;stroke:#67baff;stroke-width:9.60197639;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dashoffset:0;stroke-opacity:1" d="M 521.67074,552.72266 L 657.14828,552.72266" id="path6393"/>
+        <path id="path6406" d="M 555.53291,611.39865 L 623.28611,494.04667" style="fill:none;fill-opacity:1;fill-rule:nonzero;stroke:#67baff;stroke-width:9.60197639;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dashoffset:0;stroke-opacity:1"/>
+      </g>
+      <path transform="matrix(1.280421,0,0,1.281941,-15.17107,-327.6737)" d="M 275.32601,379.2878 L 257.0244,379.2878 L 247.87359,363.43814 L 257.0244,347.58848 L 275.32601,347.58848 L 284.47681,363.43814 L 275.32601,379.2878 z " inkscape:randomized="0" inkscape:rounded="0" inkscape:flatsided="true" sodipodi:arg2="1.5707963" sodipodi:arg1="1.0471976" sodipodi:r2="15.84966" sodipodi:r1="18.301611" sodipodi:cy="363.43814" sodipodi:cx="266.1752" sodipodi:sides="6" id="path1892" style="opacity:1;fill:#67baff;fill-opacity:1;fill-rule:nonzero;stroke:#67baff;stroke-width:1.70275104;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" sodipodi:type="star"/>
+    </g>
+  </g>
+</svg>

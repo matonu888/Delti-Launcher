@@ -16,6 +16,13 @@ const MainWindow = require("./assets/js/windows/mainWindow.js");
 
 let dev = process.env.NODE_ENV === 'dev';
 
+app.setName('Delta Launcher');
+if (!dev) {
+    const legacyData = path.join(app.getPath('appData'), 'delti-launcher');
+    fs.mkdirSync(legacyData, { recursive: true });
+    app.setPath('userData', legacyData);
+}
+
 if (dev) {
     let appPath = path.resolve('./data/Launcher').replace(/\\/g, '/');
     let appdata = path.resolve('./data').replace(/\\/g, '/');
@@ -96,7 +103,10 @@ autoUpdater.on('update-available', () => {
 });
 
 ipcMain.on('start-update', () => {
-    autoUpdater.downloadUpdate();
+    autoUpdater.downloadUpdate().catch(err => {
+        const win = UpdateWindow.getWindow();
+        if (win) win.webContents.send('error', String(err.message || err));
+    });
 })
 
 autoUpdater.on('update-not-available', () => {

@@ -8,8 +8,7 @@ const net = require('node:net');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const CLIENT_ID = '1585091534351499276';
-const LAUNCHER_ICON = 'https://raw.githubusercontent.com/matonu888/Delti-Launcher/master/src/assets/images/icon/icon.png';
-const DATA_ORIGIN = 'https://matonu888.github.io';
+const LAUNCHER_ICON = 'delta_launcher'; // Uploaded Art Asset in this Discord application.
 const FRAME = 1, HANDSHAKE = 0, CLOSE = 2, PING = 3, PONG = 4;
 const MAX_FRAME = 1024 * 1024;
 const RETRY_MS = 15000;
@@ -30,36 +29,30 @@ function ipcPaths(platform = process.platform, env = process.env) {
         platform === 'win32' ? root + 'discord-ipc-' + index : path.join(root, 'discord-ipc-' + index)));
 }
 
-function publicIcon(value) {
-    if (typeof value !== 'string' || value.length > 300) return '';
-    try {
-        const url = new URL(value);
-        // Only the owner's existing public catalog artwork may be sent to Discord.
-        if (url.origin !== DATA_ORIGIN || url.username || url.password || url.search || url.hash ||
-            !url.pathname.startsWith('/Delti-Launcher-Data/assets/') ||
-            !/\.(png|jpe?g|webp|gif|avif)$/i.test(url.pathname)) return '';
-        return url.href;
-    } catch { return ''; }
+// Legacy local Discord IPC resolves named Art Assets belonging to CLIENT_ID.
+function publicAsset(value) {
+    if (typeof value !== 'string' || value.trim() !== value || !/^[a-z0-9][a-z0-9_-]{0,63}$/.test(value) || value === LAUNCHER_ICON) return '';
+    return value;
 }
 
 function presenceSelection(instance) {
     if (!instance || typeof instance !== 'object' || instance.private || instance.whitelistActive || instance.locked) {
-        return {name: '', icon: ''};
+        return {name: '', discordAsset: ''};
     }
     const name = typeof instance.name === 'string' ? instance.name.trim().slice(0, 90) : '';
-    return {name: name.length >= 2 ? name : '', icon: name.length >= 2 ? publicIcon(instance.icon) : ''};
+    return {name: name.length >= 2 ? name : '', discordAsset: name.length >= 2 ? publicAsset(instance.discordAsset) : ''};
 }
 
 function activityFor(mode, instance, start) {
-    const {name, icon} = presenceSelection(instance);
+    const {name, discordAsset} = presenceSelection(instance);
     const details = mode === 'playing' ? 'Jugando Minecraft' :
         mode === 'loading' ? 'Preparando Minecraft' : 'En el launcher';
     return {
         details,
         state: name ? name : 'Delta Launcher',
         timestamps: { start },
-        assets: icon ? {
-            large_image: icon, large_text: name,
+        assets: discordAsset ? {
+            large_image: discordAsset, large_text: name,
             small_image: LAUNCHER_ICON, small_text: 'Delta Launcher'
         } : {large_image: LAUNCHER_ICON, large_text: 'Delta Launcher'},
         instance: false
@@ -79,7 +72,7 @@ class DiscordPresence {
         this.activity = activityFor('menu', null, Math.floor(this.now() / 1000));
         this.mode = 'menu';
         this.instance = '';
-        this.icon = '';
+        this.discordAsset = '';
         this.retryTimer = null;
         this.readyTimer = null;
         this.updateTimer = null;
@@ -93,13 +86,13 @@ class DiscordPresence {
 
     set(mode, instance = null) {
         if (!['menu', 'loading', 'playing'].includes(mode)) return;
-        const {name, icon} = presenceSelection(instance);
-        if (mode === this.mode && name === this.instance && icon === this.icon) return;
+        const {name, discordAsset} = presenceSelection(instance);
+        if (mode === this.mode && name === this.instance && discordAsset === this.discordAsset) return;
         const start = mode === this.mode ? this.activity.timestamps.start : Math.floor(this.now() / 1000);
         this.mode = mode;
         this.instance = name;
-        this.icon = icon;
-        this.activity = activityFor(mode, {name, icon}, start);
+        this.discordAsset = discordAsset;
+        this.activity = activityFor(mode, {name, discordAsset}, start);
         this.publish();
     }
 

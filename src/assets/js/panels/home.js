@@ -16,8 +16,8 @@ function safeImage(img, source) {
 }
 // Do not disclose the name or artwork of private/whitelisted instances to Discord.
 function updatePresence(mode, instance) {
-    const selection = instance && !instance.locked && !instance.whitelistActive
-        ? {name: instance.name, icon: instance.icon} : null;
+    const selection = instance && !instance.private && !instance.locked && !instance.whitelistActive
+        ? {name: instance.name, discordAsset: instance.discordAsset} : null;
     ipcRenderer.send('delta-discord-presence', mode, selection);
 }
 class Home {

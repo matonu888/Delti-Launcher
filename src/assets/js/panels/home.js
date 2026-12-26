@@ -14,6 +14,12 @@ function safeImage(img, source) {
     try { const u=new URL(source); img.src=u.protocol==='https:'?u.href:fallback; } catch { img.src=fallback; }
     img.onerror=()=>{img.onerror=null;img.src=fallback;};
 }
+// Do not disclose the name or artwork of private/whitelisted instances to Discord.
+function updatePresence(mode, instance) {
+    const selection = instance && !instance.locked && !instance.whitelistActive
+        ? {name: instance.name, icon: instance.icon} : null;
+    ipcRenderer.send('delta-discord-presence', mode, selection);
+}
 class Home {
     static id='home';
     async init(remoteConfig) {
@@ -44,12 +50,14 @@ class Home {
             if(chosen) await this.select(chosen);
             else {
                 this.selected=null;
+                updatePresence('menu', null);
                 document.querySelector('.mission-name').textContent='Sin instancias disponibles';
                 document.querySelector('.mission-state').textContent='NO DISPONIBLE';
             }
             status.textContent='Catálogo sincronizado';
         } catch(err) {
             this.selected=null;
+            updatePresence('menu', null);
             status.textContent='No se pudo sincronizar';
             document.querySelector('.mission-description').textContent='Comprueba tu conexión y actualiza el catálogo.';
             console.error(err);
@@ -74,7 +82,7 @@ class Home {
         if(this.busy)return;
         this.selected=instance;
         const locked=!canLaunch(instance,this.auth);
-        ipcRenderer.send('delta-discord-presence','menu', locked ? '' : instance.name);
+        updatePresence('menu', locked ? null : instance);
         document.querySelectorAll('.instance-tile').forEach(btn=>{
             const selected=btn.dataset.name===instance.name;
             btn.classList.toggle('selected',selected);btn.setAttribute('aria-pressed',String(selected));
@@ -110,7 +118,7 @@ class Home {
         let authenticator = await this.db.readData('accounts', configClient.account_selected)
         let options = instance.find(i => i.name === this.selected.name);
         if (!canLaunch(options, authenticator)) throw new Error("Instancia no disponible o acceso bloqueado.");
-        ipcRenderer.send('delta-discord-presence','loading', options.name);
+        updatePresence('loading', options);
 
         let playInstanceBTN = document.querySelector('.play-instance')
         let infoStartingBOX = document.querySelector('.info-starting-game')
@@ -203,7 +211,7 @@ class Home {
         launch.on('data', (e) => {
             if (!presencePlaying) {
                 presencePlaying = true;
-                ipcRenderer.send('delta-discord-presence','playing', options.name);
+                updatePresence('playing', options);
             }
             progressBar.style.display = "none"
             if (configClient.launcher_config.closeLauncher == 'close-launcher') {
@@ -216,7 +224,7 @@ class Home {
         })
 
         launch.on('close', code => {
-            ipcRenderer.send('delta-discord-presence','menu', options.name);
+            updatePresence('menu', options);
             this.busy = false;
             document.querySelector('.play-btn').disabled = !canLaunch(this.selected, this.auth);
             if (configClient.launcher_config.closeLauncher == 'close-launcher') {
@@ -231,7 +239,7 @@ class Home {
         });
 
         launch.on('error', err => {
-            ipcRenderer.send('delta-discord-presence','menu', options.name);
+            updatePresence('menu', options);
             this.busy = false;
             document.querySelector('.play-btn').disabled = !canLaunch(this.selected, this.auth);
             let popupError = new popup()
@@ -255,7 +263,7 @@ class Home {
         });
         await launch.Launch(opt);
         } catch (err) {
-            ipcRenderer.send('delta-discord-presence','menu', this.selected?.name || '');
+            updatePresence('menu', canLaunch(this.selected, this.auth) ? this.selected : null);
             this.busy = false;
             document.querySelector('.play-btn').disabled = !canLaunch(this.selected, this.auth);
             document.querySelector('.play-instance').style.display = 'flex';

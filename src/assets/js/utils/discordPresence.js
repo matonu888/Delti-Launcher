@@ -8,6 +8,8 @@ const net = require('node:net');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const CLIENT_ID = '1585091534351499276';
+const LAUNCHER_ICON = 'https://raw.githubusercontent.com/matonu888/Delti-Launcher/master/src/assets/images/icon/icon.png';
+const DATA_ORIGIN = 'https://matonu888.github.io';
 const FRAME = 1, HANDSHAKE = 0, CLOSE = 2, PING = 3, PONG = 4;
 const MAX_FRAME = 1024 * 1024;
 const RETRY_MS = 15000;
@@ -28,14 +30,38 @@ function ipcPaths(platform = process.platform, env = process.env) {
         platform === 'win32' ? root + 'discord-ipc-' + index : path.join(root, 'discord-ipc-' + index)));
 }
 
+function publicIcon(value) {
+    if (typeof value !== 'string' || value.length > 300) return '';
+    try {
+        const url = new URL(value);
+        // Only the owner's existing public catalog artwork may be sent to Discord.
+        if (url.origin !== DATA_ORIGIN || url.username || url.password || url.search || url.hash ||
+            !url.pathname.startsWith('/Delti-Launcher-Data/assets/') ||
+            !/\.(png|jpe?g|webp|gif|avif)$/i.test(url.pathname)) return '';
+        return url.href;
+    } catch { return ''; }
+}
+
+function presenceSelection(instance) {
+    if (!instance || typeof instance !== 'object' || instance.private || instance.whitelistActive || instance.locked) {
+        return {name: '', icon: ''};
+    }
+    const name = typeof instance.name === 'string' ? instance.name.trim().slice(0, 90) : '';
+    return {name: name.length >= 2 ? name : '', icon: name.length >= 2 ? publicIcon(instance.icon) : ''};
+}
+
 function activityFor(mode, instance, start) {
-    const name = typeof instance === 'string' ? instance.trim().slice(0, 90) : '';
+    const {name, icon} = presenceSelection(instance);
     const details = mode === 'playing' ? 'Jugando Minecraft' :
         mode === 'loading' ? 'Preparando Minecraft' : 'En el launcher';
     return {
         details,
         state: name ? name : 'Delta Launcher',
         timestamps: { start },
+        assets: icon ? {
+            large_image: icon, large_text: name,
+            small_image: LAUNCHER_ICON, small_text: 'Delta Launcher'
+        } : {large_image: LAUNCHER_ICON, large_text: 'Delta Launcher'},
         instance: false
     };
 }
@@ -50,9 +76,10 @@ class DiscordPresence {
         this.running = false;
         this.index = 0;
         this.lastSent = 0;
-        this.activity = activityFor('menu', '', Math.floor(this.now() / 1000));
+        this.activity = activityFor('menu', null, Math.floor(this.now() / 1000));
         this.mode = 'menu';
         this.instance = '';
+        this.icon = '';
         this.retryTimer = null;
         this.readyTimer = null;
         this.updateTimer = null;
@@ -64,14 +91,15 @@ class DiscordPresence {
         this.openNext();
     }
 
-    set(mode, instance = '') {
+    set(mode, instance = null) {
         if (!['menu', 'loading', 'playing'].includes(mode)) return;
-        instance = typeof instance === 'string' ? instance.slice(0, 90) : '';
-        if (mode === this.mode && instance === this.instance) return;
+        const {name, icon} = presenceSelection(instance);
+        if (mode === this.mode && name === this.instance && icon === this.icon) return;
         const start = mode === this.mode ? this.activity.timestamps.start : Math.floor(this.now() / 1000);
         this.mode = mode;
-        this.instance = instance;
-        this.activity = activityFor(mode, instance, start);
+        this.instance = name;
+        this.icon = icon;
+        this.activity = activityFor(mode, {name, icon}, start);
         this.publish();
     }
 
@@ -171,4 +199,4 @@ class DiscordPresence {
     }
 }
 
-module.exports = {DiscordPresence, frame, ipcPaths, activityFor, CLIENT_ID};
+module.exports = {DiscordPresence, frame, ipcPaths, activityFor, CLIENT_ID, LAUNCHER_ICON};

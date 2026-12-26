@@ -127,4 +127,4 @@ img {
     background-color: var(--element-color);
     border-radius: 2px;
 }
-body{background:#091522}.splash-message{color:#76baff;letter-spacing:2px}.progress::-webkit-progress-value{background:#e8c761}
+body{background:radial-gradient(ellipse at 50% 36%,#21436b,#0a111e 70%);font-family:'Poppins','Segoe UI',sans-serif}.splash-message{font-family:'Poppins','Segoe UI',sans-serif;color:#e6f0ff;letter-spacing:1px}.splash-author,.splash-author .author,.message{font-family:'Poppins','Segoe UI',sans-serif}.progress::-webkit-progress-value{background:#edc878;border-radius:8px}.progress::-webkit-progress-bar{background:#1e324b;border:0;border-radius:8px}.download-update{font-family:'Poppins','Segoe UI',sans-serif;border-radius:10px;border-color:#edc878;color:#edc878}

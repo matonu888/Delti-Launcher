@@ -1,3 +1,3 @@
 .global,.dark,.light {
-    --color:#e5f0fa;--element-color:#68baff;--background:#091522;--background-element:#132638;--background-transparent:#0b1928eb;--shadow:#07111b;--dark-color:#091522;--light-color:#e5f0fa;--transition:all .16s ease;--svg-color:brightness(0) saturate(100%) invert(87%);
+    --color:#edf4ff;--element-color:#79b8ff;--background:#0a111e;--background-element:#132033;--background-transparent:#102033ed;--shadow:#0a1424;--dark-color:#0a111e;--light-color:#edf4ff;--transition:all .16s ease;--svg-color:brightness(0) saturate(100%) invert(87%);
 }

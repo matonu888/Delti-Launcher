@@ -52,5 +52,5 @@ jobs:
         run: |
           $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
           $assets = @(Get-ChildItem dist -File | Where-Object { $_.Extension -in '.exe','.blockmap' -or $_.Name -eq 'latest.yml' } | ForEach-Object FullName)
-          gh release create $version @assets --draft --target $env:GITHUB_SHA --title "Delta Launcher $version" --notes "Discord Rich Presence restored with automatic reconnection. Based on Selvania by Luuxis."
+          gh release create $version @assets --draft --target $env:GITHUB_SHA --title "Delta Launcher $version" --notes "Modernized Delta interface, improved instance artwork in Discord Rich Presence, automatic reconnection and privacy safeguards. Based on Selvania by Luuxis."
           if ($LASTEXITCODE) { exit $LASTEXITCODE }

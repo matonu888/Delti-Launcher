@@ -1,38 +1,69 @@
-.home{padding-top:48px;box-sizing:border-box}
-.delta-shell{display:grid;grid-template-columns:264px minmax(0,1fr);height:100%;overflow:hidden}
-.delta-rail{display:flex;flex-direction:column;gap:12px;padding:24px 17px;background:#0a1522;border-right:1px solid #213b54;min-width:0}
-.rail-label{display:flex;justify-content:space-between;align-items:center;color:#8da9c0;font-size:11px;letter-spacing:2px;padding:0 4px 7px}
-.catalog-count{color:#6cbbff}.catalog{display:flex;flex-direction:column;gap:10px;overflow:auto;min-height:0}
-.instance-tile{position:relative;display:flex;align-items:center;gap:12px;border:1px solid #263e55;background:#101f2e;color:#e9f2ff;text-align:left;padding:9px;min-height:78px;cursor:pointer;width:100%;border-radius:2px}
-.instance-tile:hover{border-color:#62b6ff;background:#152b40}
-.instance-tile.selected{border-color:#6abaff;box-shadow:inset 3px 0 #64b9ff;background:#152c42}
-.instance-tile.locked{border-color:#524a31}.instance-tile.locked.selected{border-color:#e6c466;box-shadow:inset 3px 0 #e6c466}
-.instance-tile img{width:52px;height:52px;object-fit:cover;border:1px solid #405468;background:#08121e}
-.instance-tile span{min-width:0;display:block;overflow-wrap:anywhere}.instance-tile strong{font-size:13px;font-weight:700;display:block;line-height:1.3}
-.instance-tile small{font-size:10px;color:#91aec3;display:block;margin-top:5px;letter-spacing:.4px}.instance-tile.locked small{color:#f0ca59}
-.refresh-catalog,.settings-btn{border:1px solid #2b4b64;background:transparent;padding:12px 9px;cursor:pointer;color:#9dbdd6;text-align:left;font-size:12px;letter-spacing:.3px}
-.refresh-catalog:hover,.settings-btn:hover{color:#fff;border-color:#6abaff;background:#112b41}.rail-spacer{flex:1}
-.operator{display:flex;gap:10px;align-items:center;border-top:1px solid #213b54;padding:15px 0 4px;min-width:0}
-.operator small,.operator strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.operator small{color:#7492ac;font-size:9px;letter-spacing:1px;margin-bottom:4px}.operator strong{font-size:13px}
-.player-head{width:36px;height:36px;flex:none;background:#142c43 url(../../images/default/setve.png) center/cover;border:1px solid #416380;image-rendering:pixelated}.credit{font-size:10px;color:#7890a5;margin:0}
-.delta-main{padding:22px 28px;display:flex;flex-direction:column;min-height:0;overflow:auto}
-.mission-header{display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:11px;color:#81a9c5;letter-spacing:1.1px;margin-bottom:14px}.catalog-state{color:#78baf4;text-align:right;font-size:10px;letter-spacing:.4px}
-.mission-card{display:flex;flex-direction:column;border:1px solid #2a4b69;background:#0c1928;flex:1;min-height:390px;overflow:hidden}
-.mission-visual{position:relative;flex:1;min-height:205px;overflow:hidden;background:#10243a}
+.home{padding-top:var(--chrome)}
+.delta-shell{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);height:100%;overflow:hidden}
+.delta-rail{display:flex;flex-direction:column;gap:12px;padding:24px 16px 18px;background:#0c1625;border-right:1px solid var(--border);min-width:0;min-height:0;overflow:auto}
+.rail-label{display:flex;justify-content:space-between;align-items:center;color:#9baec6;font-size:11px;font-weight:700;letter-spacing:1.5px;padding:0 6px 5px}
+.catalog-count{color:#b6d7ff;background:#20344c;padding:3px 8px;border-radius:9px;letter-spacing:0}
+.catalog{display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0;padding:3px}
+.instance-tile{position:relative;display:flex;align-items:center;gap:12px;border:1px solid transparent;background:#121e2f;color:#edf4ff;text-align:left;padding:10px;flex:none;min-height:76px;cursor:pointer;width:100%;border-radius:13px;transition:background .16s,border-color .16s}
+.instance-tile:hover{border-color:#4775a3;background:#1a2b43}
+.instance-tile.selected{border-color:#5d9cdf;box-shadow:inset 3px 0 #78b8ff;background:linear-gradient(100deg,#24466e,#17283e)}
+.instance-tile.locked{border-color:#584a35}
+.instance-tile.locked.selected{border-color:#d9b564;box-shadow:inset 3px 0 #e8c761;background:#322b26}
+.instance-tile img{width:48px;height:48px;object-fit:cover;border:1px solid #3d536f;border-radius:9px;background:#0a1422;flex:none}
+.instance-tile span{min-width:0;display:block;overflow-wrap:anywhere}
+.instance-tile strong{font-size:13px;font-weight:700;display:block;line-height:1.4}
+.instance-tile small{font-size:10px;color:#a8bcd3;display:block;margin-top:4px;line-height:1.4}
+.instance-tile.locked small{color:#f1cf78}
+.refresh-catalog,.settings-btn{border:1px solid #2b4059;background:#142135;padding:11px 13px;cursor:pointer;color:#c0cfe2;text-align:left;font-size:12px;border-radius:10px;transition:background .16s,border-color .16s;flex:none}
+.refresh-catalog:hover,.settings-btn:hover{color:#fff;border-color:#77b8ff;background:#1e3451}
+.rail-spacer{flex:1;min-height:4px}
+.operator{display:flex;gap:10px;align-items:center;border-top:1px solid var(--border);padding:15px 2px 0;min-width:0;flex:none}
+.operator>div:last-child{min-width:0}
+.operator small,.operator strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.operator small{color:#a0b4ce;font-size:9px;letter-spacing:1px;margin-bottom:3px}
+.operator strong{font-size:13px;font-weight:700}
+.player-head{width:38px;height:38px;flex:none;background:#203b57 url(../../images/default/setve.png) center/cover;border:1px solid #416380;border-radius:9px;image-rendering:pixelated}
+.credit{font-size:10px;color:#8da3bc;margin:0 3px;flex:none}
+.delta-main{padding:22px clamp(16px,3vw,44px) 28px;display:flex;flex-direction:column;min-height:0;min-width:0;overflow:auto;background:radial-gradient(ellipse at 55% 0%,#1a385c55,transparent 72%),#0a111e}
+.mission-header{display:flex;align-items:center;justify-content:space-between;gap:14px;color:#e1ebfa;font-weight:700;font-size:22px;letter-spacing:-.7px;margin-bottom:18px;flex:none}
+.catalog-state{color:#a8c6e5;text-align:right;font-size:11px;font-weight:400;letter-spacing:0}
+.mission-card{display:flex;flex-direction:column;border:1px solid #304763;border-radius:22px;background:#111d30;box-shadow:0 22px 56px #0004;flex:1;min-height:350px;overflow:hidden}
+.mission-visual{position:relative;flex:1;min-height:220px;overflow:hidden;background:radial-gradient(ellipse at 60% 30%,#355e8c,#101e31)}
 .mission-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
-.mission-shade{position:absolute;inset:0;background:linear-gradient(0deg,#08121fe8 0%,#08121f40 44%,transparent 75%),linear-gradient(90deg,#08121f88,transparent 70%)}
-.mission-state{position:absolute;top:15px;right:15px;background:#0a192be8;border:1px solid #6abaff;color:#a5d7ff;padding:8px 11px;font-size:11px;letter-spacing:1.5px}
-.mission-identity{position:absolute;bottom:20px;left:24px;right:24px;display:flex;gap:16px;align-items:center}
-.mission-icon{width:64px;height:64px;object-fit:cover;border:1px solid #76a5c8;background:#10243a}
-.mission-meta{font-size:11px;color:#abcee6;letter-spacing:1.3px;text-transform:uppercase;margin-bottom:5px}
-.mission-name{font-family:"Segoe UI",sans-serif;font-weight:800;font-size:clamp(28px,3.5vw,48px);line-height:1.04;letter-spacing:-1px;margin:0;text-shadow:0 2px 10px #000}
-.mission-info{padding:20px 24px 22px;display:grid;grid-template-columns:1fr auto;gap:12px 24px;align-items:center}
-.mission-description{font-family:"Segoe UI",sans-serif;font-size:14px;line-height:1.45;color:#acc2d5;margin:0;grid-column:1/-1}
-.status-server{display:flex;align-items:center;gap:18px;min-width:0}.status-server[hidden]{display:none}.server-status-name,.server-status-text{display:block}.server-status-name{font-size:12px;color:#d8e9f7;margin-bottom:5px}
-.server-status-text{font-size:11px;color:#75d7b8}.server-status-text.red{color:#e9a56e}.status-player-count{border-left:1px solid #30516c;padding-left:12px;color:#88b8db;font-size:12px;white-space:nowrap}.status-player-count small{font-size:9px}
-.launch-area{grid-column:2;grid-row:2;min-width:220px}
-.play-btn{width:100%;padding:15px 20px;background:#e8c761;border:1px solid #f8df8b;box-shadow:inset 0 0 0 2px #19233744;color:#111c29;font-size:13px;letter-spacing:1.5px;font-weight:800;cursor:pointer}
-.play-btn:hover:enabled{background:#ffe598}.play-btn:disabled{background:#1b2834;border-color:#53606a;color:#9aa6ae;cursor:not-allowed;box-shadow:none}
-.info-starting-game{display:none;color:#add8ff;font-size:12px;text-align:center}.progress-bar{width:100%;height:6px;accent-color:#e8c761;display:block;margin-top:10px}
-.mission-card.is-locked .mission-state{color:#f0cb61;border-color:#dcb850}.mission-card.is-locked .mission-cover{filter:brightness(.76) saturate(.82)}.mission-card.is-locked .mission-info{border-top:2px solid #b59745}
-@media(max-width:1050px){.delta-shell{grid-template-columns:220px minmax(0,1fr)}.delta-main{padding:17px}.mission-info{padding:16px;gap:12px}.launch-area{min-width:170px}.status-server{gap:8px}.status-player-count{padding-left:8px}.delta-rail{padding:18px 12px}}
+.mission-cover:not([src]){visibility:hidden}
+.mission-shade{position:absolute;inset:0;background:linear-gradient(0deg,#08121fec 0%,#08121faa 18%,#08121f18 46%,transparent 76%);pointer-events:none}
+.mission-state{position:absolute;top:18px;right:18px;background:#102033e8;border:1px solid #86bdf2aa;color:#d2eaff;padding:9px 13px;font-size:10px;font-weight:700;letter-spacing:1px;border-radius:30px;box-shadow:0 4px 16px #0003}
+.mission-state:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;background:#78b8ff;vertical-align:1px}
+.mission-identity{position:absolute;bottom:26px;left:28px;right:28px;display:flex;gap:18px;align-items:center}
+.mission-identity>div{min-width:0}
+.mission-icon{width:clamp(64px,8vw,92px);height:clamp(64px,8vw,92px);object-fit:cover;border:1px solid #b5d7ff88;border-radius:17px;box-shadow:0 6px 24px #0007;background:#122844;flex:none}
+.mission-icon:not([src]){display:none}
+.mission-meta{font-size:11px;font-weight:700;color:#d3e4f7;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:7px;text-shadow:0 2px 8px #000}
+.mission-name{font-size:clamp(24px,3.7vw,48px);font-weight:700;line-height:1.12;letter-spacing:-1.8px;margin:0;text-shadow:0 2px 10px #000;overflow-wrap:anywhere}
+.mission-info{padding:20px 24px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px 20px;align-items:center;border-top:1px solid #364b64;background:linear-gradient(120deg,#152338,#111c2d);flex:none}
+.mission-description{font-size:13px;line-height:1.6;color:#b6c9df;margin:0;flex-basis:100%}
+.mission-description:empty{display:none}
+.status-server{display:flex;align-items:center;gap:20px;min-width:0;flex:1}
+.status-server[hidden]{display:none}
+.server-status-name,.server-status-text{display:block;overflow-wrap:anywhere}
+.server-status-name{font-size:13px;font-weight:700;color:#e2edff;margin-bottom:5px}
+.server-status-text{font-size:11px;color:#83e3b7}
+.server-status-text.red{color:#ffae8c}
+.status-player-count{border-left:1px solid #405572;padding-left:18px;color:#c6e3ff;font-size:13px;white-space:nowrap}
+.status-player-count small{font-size:9px;color:#a5bad2}
+.launch-area{margin-left:auto;min-width:clamp(150px,22vw,260px);max-width:100%}
+.play-instance{display:flex}
+.play-btn{width:100%;padding:15px 20px;background:linear-gradient(135deg,#ffe6a5,#ddb356);border:1px solid #f8df8b;box-shadow:0 6px 21px #d6a74830;color:#201908;font-size:14px;letter-spacing:.9px;font-weight:700;cursor:pointer;border-radius:11px;transition:background .15s,box-shadow .15s}
+.play-btn:hover:enabled{background:#ffe6a5;box-shadow:0 6px 26px #e5bb6350}
+.play-btn:disabled{background:#243145;border-color:#475770;color:#a8b6ca;cursor:not-allowed;box-shadow:none}
+.info-starting-game{display:none;color:#c1ddff;font-size:12px;text-align:center}
+.progress-bar{width:100%;height:7px;accent-color:#e8c761;display:block;margin-top:10px;border-radius:12px;overflow:hidden}
+.progress-bar::-webkit-progress-bar{background:#27384e}
+.progress-bar::-webkit-progress-value{background:linear-gradient(90deg,#d4ab53,#ffe5a5);border-radius:12px}
+.mission-card.is-locked .mission-state{color:#f5d88d;border-color:#c5a059}
+.mission-card.is-locked .mission-state:before{background:#f5d88d}
+.mission-card.is-locked .mission-cover{filter:brightness(.78) saturate(.85)}
+.mission-card.is-locked .mission-info{border-top:1px solid #b59745}
+@media(max-width:900px){.delta-rail{padding:18px 10px 14px}.mission-header{font-size:19px}.mission-info{padding:17px;gap:12px}.mission-identity{left:18px;right:18px;bottom:20px;gap:12px}.status-server{gap:10px}.status-player-count{padding-left:10px}}
+@media(max-width:760px){.instance-tile{gap:8px;padding:7px}.instance-tile img{width:38px;height:38px}.instance-tile strong{font-size:12px}.mission-header{font-size:17px}.catalog-state{font-size:10px}.mission-name{letter-spacing:-.8px}.mission-info{align-items:stretch}.status-server,.launch-area{flex-basis:100%}.launch-area{margin:0}.delta-main{padding:16px 12px}.mission-card{min-height:360px}}
+@media(max-height:550px){.delta-rail{gap:7px;padding-top:12px}.catalog{min-height:80px}.delta-main{padding-top:14px}.mission-header{margin-bottom:10px}.mission-card{min-height:330px}}
